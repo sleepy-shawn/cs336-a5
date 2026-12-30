@@ -10,7 +10,7 @@ def get_response_log_probs(
     # input_ids shape[B, L]
     outputs = model(input_ids=input_ids)
     logits = outputs.logits # B, L, V
-    log_prob = log_softmax(logits, dim = -1)
+    log_prob = log_softmax(logits, dim = -1, dtype=torch.float32)
     labels_log_prob = torch.gather(log_prob, dim = -1, index=labels.unsqueeze(-1)).squeeze(-1)
     if return_token_entropy:
         token_entropy = -(torch.exp(log_prob) * log_prob).sum(dim=-1)
@@ -18,4 +18,4 @@ def get_response_log_probs(
             "log_probs" : labels_log_prob,
             "token_entropy" : token_entropy,
         }
-    return {"log_prob" : labels_log_prob}
+    return {"log_probs" : labels_log_prob}
